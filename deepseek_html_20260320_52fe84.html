@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WHEEL OF FORTUNE • VELVET EDITION</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Times New Roman', serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #0a0a0a;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .title-bar {
+            background: #8b0000;
+            height: 60px;
+            position: relative;
+            margin-bottom: 30px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .gold-line {
+            background: #b8860b;
+            height: 2px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .title-text {
+            color: #daa520;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 60px;
+            letter-spacing: 2px;
+        }
+
+        .menu-btn {
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            background: #5a0000;
+            color: #f5e6d3;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .menu-btn:hover {
+            background: #8b0000;
+            transform: scale(1.05);
+        }
+
+        .modes-menu {
+            background: #0a0a0a;
+            padding: 20px;
+            min-width: 500px;
+        }
+
+        .menu-title {
+            color: #daa520;
+            text-align: center;
+            font-size: 20px;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .mode-card {
+            background: #1a0c0c;
+            border: 2px solid #8b0000;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .mode-card:hover {
+            transform: translateX(5px);
+            border-color: #daa520;
+        }
+
+        .mode-name {
+            color: #daa520;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .mode-status {
+            color: #c0a080;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #a52a2a;
+            color: #daa520;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #8b0000;
+            transform: scale(1.05);
+        }
+
+        .btn-primary:disabled {
+            background: #5a0000;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-play {
+            background: #8b0000;
+            color: #daa520;
+        }
+
+        .btn-play:hover:not(:disabled) {
+            background: #a52a2a;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #5a0000;
+            color: #f5e6d3;
+        }
+
+        .btn-secondary:hover {
+            background: #8b0000;
+        }
+
+        .game-interface {
+            background: #0a0a0a;
+            padding: 20px;
+        }
+
+        .canvas-container {
+            background: #2a1a1a;
+            border: 2px solid #8b0000;
+            border-radius: 10px;
+            padding: 5px;
+            display: inline-block;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .status-bar {
+            background: #5a0000;
+            border-radius: 5px;
+            padding: 10px 20px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats {
+            color: #daa520;
+            font-size: 14px;
+        }
+
+        .status-text {
+            color: #daa520;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .button-panel {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .winner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .winner-card {
+            background: #1a0c0c;
+            border: 3px solid #daa520;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s;
+            box-shadow: 0 0 30px rgba(218, 165, 32, 0.3);
+        }
+
+        .winner-card img {
+            max-width: 100%;
+            max-height: 400px;
+            width: auto;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #daa520;
+            object-fit: contain;
+            background: #000000;
+        }
+
+        .winner-text {
+            color: #daa520;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+            text-shadow: 0 0 5px rgba(218, 165, 32, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .close-winner-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-size: 16px;
+            background: #8b0000;
+            color: #daa520;
+            border: 2px solid #daa520;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .close-winner-btn:hover {
+            background: #daa520;
+            color: #8b0000;
+            transform: scale(1.05);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .loading {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a0c0c;
+            color: #daa520;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #daa520;
+            z-index: 2000;
+            font-size: 18px;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .loading-progress {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #c0a080;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const colors = {
+            bg: '#0a0a0a',
+            surface: '#1a0c0c',
+            velvet: '#8b0000',
+            velvet_light: '#a52a2a',
+            velvet_dark: '#5a0000',
+            gold: '#b8860b',
+            gold_light: '#daa520',
+            text: '#f5e6d3',
+            text_secondary: '#c0a080',
+            sectors: ['#8b0000', '#a52a2a', '#800000', '#b22222',
+                      '#8b3a3a', '#9d2b2b', '#722f2f', '#631919']
+        };
+
+        // Фотографии для режима "СЛАБО" (оригинальные URL)
+        const EASY_MODE_IMAGES = [
+            'https://pikuco.ru/upload/test_stable/dfc/dfc0be8c8a91afc0e7a7dc7b55f86079.webp',
+            'https://pikuco.ru/upload/test_stable/a79/a79165e57b679056971b4a88e70d24d5.webp',
+            'https://pikuco.ru/upload/test_stable/b78/b78bbe3f517d35fa58bb444f7f5c0b62.webp',
+            'https://pikuco.ru/upload/test_stable/92b/92b5b750abc8fdb89d6ffc88b885f063.webp',
+            'https://pikuco.ru/upload/test_stable/798/7980ed93912ade40e022d96749314b3f.webp',
+            'https://pikuco.ru/upload/test_stable/a92/a929216ab8e7b4c75d11397ae66be1f2.webp',
+            'https://pikuco.ru/upload/test_stable/539/539260a10760df21c338e15469e5388f.webp',
+            'https://pikuco.ru/upload/test_stable/09e/09e52862ef0744893860270c6405f93a.webp'
+        ];
+
+        // Заглушки для других режимов
+        const PLACEHOLDER_IMAGES = [
+            'https://via.placeholder.com/80/8b0000/ffffff?text=1',
+            'https://via.placeholder.com/80/a52a2a/ffffff?text=2',
+            'https://via.placeholder.com/80/800000/ffffff?text=3',
+            'https://via.placeholder.com/80/b22222/ffffff?text=4',
+            'https://via.placeholder.com/80/8b3a3a/ffffff?text=5',
+            'https://via.placeholder.com/80/9d2b2b/ffffff?text=6',
+            'https://via.placeholder.com/80/722f2f/ffffff?text=7',
+            'https://via.placeholder.com/80/631919/ffffff?text=8'
+        ];
+
+        class WheelOfFortune {
+            constructor() {
+                this.modes = {
+                    easy: { 
+                        name: 'СЛАБО', 
+                        folder: null, 
+                        photos: new Array(8).fill(null), 
+                        images: new Array(8).fill(null),
+                        originalImages: new Array(8).fill(null),
+                        imageUrls: [...EASY_MODE_IMAGES],
+                        fileCount: 0,
+                        sourceType: 'preset'
+                    },
+                    medium: { 
+                        name: 'СРЕДНЕ', 
+                        folder: null, 
+                        photos: new Array(8).fill(null), 
+                        images: new Array(8).fill(null),
+                        originalImages: new Array(8).fill(null),
+                        imageUrls: [...PLACEHOLDER_IMAGES],
+                        fileCount: 0,
+                        sourceType: 'preset'
+                    },
+                    hard: { 
+                        name: 'СИЛЬНО', 
+                        folder: null, 
+                        photos: new Array(8).fill(null), 
+                        images: new Array(8).fill(null),
+                        originalImages: new Array(8).fill(null),
+                        imageUrls: [...PLACEHOLDER_IMAGES],
+                        fileCount: 0,
+                        sourceType: 'preset'
+                    }
+                };
+                
+                this.currentMode = null;
+                this.currentAngle = 0;
+                this.isSpinning = false;
+                this.spinVelocity = 0;
+                this.spinDecay = 0.98;
+                this.animationFrame = null;
+                this.lastTimestamp = 0;
+                
+                this.centerX = 300;
+                this.centerY = 300;
+                this.radius = 220;
+                
+                this.init();
+            }
+            
+            async init() {
+                this.showLoading('Загрузка изображений...');
+                
+                for (const modeKey of ['easy', 'medium', 'hard']) {
+                    await this.loadPresetImages(modeKey);
+                }
+                
+                this.hideLoading();
+                this.renderMenu();
+            }
+            
+            showLoading(message) {
+                const loadingDiv = document.createElement('div');
+                loadingDiv.id = 'loadingIndicator';
+                loadingDiv.className = 'loading';
+                loadingDiv.innerHTML = `
+                    🔄 ${message} 🔄
+                    <div class="loading-progress">Пожалуйста, подождите...</div>
+                `;
+                document.body.appendChild(loadingDiv);
+            }
+            
+            hideLoading() {
+                const loadingDiv = document.getElementById('loadingIndicator');
+                if (loadingDiv) loadingDiv.remove();
+            }
+            
+            async loadPresetImages(modeKey) {
+                const mode = this.modes[modeKey];
+                let loadedCount = 0;
+                
+                for (let i = 0; i < 8; i++) {
+                    const url = mode.imageUrls[i];
+                    if (url) {
+                        const originalSuccess = await this.loadOriginalImage(modeKey, i, url);
+                        const thumbSuccess = await this.loadThumbnailImage(modeKey, i, url);
+                        
+                        if (originalSuccess || thumbSuccess) {
+                            loadedCount++;
+                            mode.photos[i] = url;
+                        } else {
+                            mode.photos[i] = null;
+                            mode.images[i] = this.createPlaceholderImage(colors.sectors[i], (i + 1).toString());
+                            mode.originalImages[i] = mode.images[i];
+                            loadedCount++;
+                        }
+                    }
+                }
+                
+                mode.fileCount = loadedCount;
+            }
+            
+            loadOriginalImage(modeKey, idx, url) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'Anonymous';
+                    
+                    img.onload = () => {
+                        this.modes[modeKey].originalImages[idx] = url;
+                        resolve(true);
+                    };
+                    
+                    img.onerror = () => {
+                        resolve(false);
+                    };
+                    
+                    img.src = url;
+                });
+            }
+            
+            loadThumbnailImage(modeKey, idx, url) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'Anonymous';
+                    
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 80;
+                        canvas.height = 80;
+                        const ctx = canvas.getContext('2d');
+                        
+                        const size = Math.min(img.width, img.height);
+                        const sx = (img.width - size) / 2;
+                        const sy = (img.height - size) / 2;
+                        
+                        ctx.drawImage(img, sx, sy, size, size, 0, 0, 80, 80);
+                        this.modes[modeKey].images[idx] = canvas.toDataURL();
+                        resolve(true);
+                    };
+                    
+                    img.onerror = () => {
+                        resolve(false);
+                    };
+                    
+                    img.src = url;
+                });
+            }
+            
+            createPlaceholderImage(color, text) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 80;
+                canvas.height = 80;
+                const ctx = canvas.getContext('2d');
+                
+                ctx.fillStyle = color;
+                ctx.fillRect(0, 0, 80, 80);
+                ctx.strokeStyle = colors.gold;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(2, 2, 76, 76);
+                ctx.fillStyle = colors.gold_light;
+                ctx.font = "bold 24px 'Times New Roman'";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(text, 40, 40);
+                
+                return canvas.toDataURL();
+            }
+            
+            renderMenu() {
+                const app = document.getElementById('app');
+                app.innerHTML = `
+                    <div class="game-container">
+                        <div class="title-bar">
+                            <div class="gold-line"></div>
+                            <div class="title-text">♦ WHEEL OF FORTUNE ♦</div>
+                        </div>
+                        <div class="modes-menu">
+                            <div class="menu-title">ВЫБЕРИТЕ УРОВЕНЬ СЛОЖНОСТИ</div>
+                            ${this.renderModes()}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            renderModes() {
+                return Object.entries(this.modes).map(([key, mode]) => {
+                    let statusText = '';
+                    let statusIcon = '';
+                    
+                    if (mode.sourceType === 'preset') {
+                        if (key === 'easy') {
+                            statusIcon = '🎨';
+                            statusText = `ВАШИ ФОТО (${mode.fileCount}/8)`;
+                        } else {
+                            statusIcon = '🎨';
+                            statusText = `ЗАГЛУШКИ (${mode.fileCount}/8)`;
+                        }
+                    } else if (mode.sourceType === 'local' && mode.folder) {
+                        statusIcon = '📁';
+                        statusText = `${mode.folder.name} (${mode.fileCount} фото)`;
+                    } else {
+                        statusIcon = '📁';
+                        statusText = 'Фото не загружены';
+                    }
+                    
+                    return `
+                    <div class="mode-card">
+                        <div class="mode-name">${mode.name}</div>
+                        <div class="mode-status">${statusIcon} ${statusText}</div>
+                        <div class="mode-buttons">
+                            <button class="btn btn-primary" onclick="app.loadFolder('${key}')">📁 ЗАМЕНИТЬ СВОИМИ</button>
+                            <button class="btn btn-play" onclick="app.startMode('${key}')">ИГРАТЬ</button>
+                        </div>
+                    </div>
+                `}).join('');
+            }
+            
+            async loadFolder(modeKey) {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.webkitdirectory = true;
+                input.directory = true;
+                
+                input.onchange = async (e) => {
+                    const files = Array.from(e.target.files).filter(f => 
+                        f.type.startsWith('image/')
+                    );
+                    
+                    if (files.length === 0) {
+                        alert('Пожалуйста, выберите папку с изображениями');
+                        return;
+                    }
+                    
+                    const mode = this.modes[modeKey];
+                    const folderName = files[0]?.webkitRelativePath.split('/')[0] || 'папка';
+                    mode.folder = { name: folderName, files: files };
+                    mode.fileCount = Math.min(files.length, 8);
+                    mode.sourceType = 'local';
+                    
+                    this.showLoading(`Загрузка ${mode.fileCount} изображений...`);
+                    
+                    for (let i = 0; i < 8; i++) {
+                        if (i < mode.fileCount) {
+                            await this.loadSectorImage(modeKey, i, files[i]);
+                        } else {
+                            mode.photos[i] = null;
+                            mode.images[i] = null;
+                            mode.originalImages[i] = null;
+                        }
+                    }
+                    
+                    this.hideLoading();
+                    this.renderMenu();
+                    alert(`✅ Загружено ${mode.fileCount} фото в режим ${mode.name}!`);
+                };
+                
+                input.click();
+            }
+            
+            loadSectorImage(modeKey, idx, file) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            this.modes[modeKey].originalImages[idx] = e.target.result;
+                            
+                            const canvas = document.createElement('canvas');
+                            canvas.width = 80;
+                            canvas.height = 80;
+                            const ctx = canvas.getContext('2d');
+                            
+                            const size = Math.min(img.width, img.height);
+                            const sx = (img.width - size) / 2;
+                            const sy = (img.height - size) / 2;
+                            
+                            ctx.drawImage(img, sx, sy, size, size, 0, 0, 80, 80);
+                            this.modes[modeKey].images[idx] = canvas.toDataURL();
+                            this.modes[modeKey].photos[idx] = file;
+                            resolve();
+                        };
+                        img.onerror = () => {
+                            resolve();
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+            
+            startMode(modeKey) {
+                this.currentMode = modeKey;
+                this.currentAngle = 0;
+                this.renderGame();
+            }
+            
+            renderGame() {
+                const mode = this.modes[this.currentMode];
+                const loadedCount = mode.photos.filter(p => p !== null).length;
+                let sourceIcon = '🎨';
+                let sourceText = this.currentMode === 'easy' ? 'ВАШИ ФОТО' : 'ЗАГЛУШКИ';
+                
+                if (mode.sourceType === 'local') {
+                    sourceIcon = '📁';
+                    sourceText = mode.folder?.name || 'нет папки';
+                }
+                
+                const app = document.getElementById('app');
+                app.innerHTML = `
+                    <div class="game-container">
+                        <div class="title-bar">
+                            <div class="gold-line"></div>
+                            <div class="title-text">♦ ${mode.name} ♦</div>
+                            <button class="menu-btn" onclick="app.createMenu()">← МЕНЮ</button>
+                        </div>
+                        <div class="game-interface">
+                            <div style="text-align: center;">
+                                <div class="canvas-container">
+                                    <canvas id="wheelCanvas" width="600" height="600"></canvas>
+                                </div>
+                            </div>
+                            <div class="status-bar">
+                                <div class="stats">📸 ${loadedCount}/8</div>
+                                <div class="stats">${sourceIcon} ${sourceText}</div>
+                                <div class="status-text" id="statusText">ГОТОВО К ИГРЕ</div>
+                            </div>
+                            <div class="button-panel">
+                                <button class="btn btn-play" id="spinBtn">КРУТИТЬ</button>
+                                <button class="btn btn-secondary" onclick="app.resetAngle()">СБРОС</button>
+                                <button class="btn btn-primary" id="playAgainBtn" style="display: none;" onclick="app.playAgain()">ЕЩЁ РАЗ</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                this.canvas = document.getElementById('wheelCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.drawWheel();
+                
+                document.getElementById('spinBtn').addEventListener('click', () => this.startSpin());
+            }
+            
+            drawWheel() {
+                if (!this.ctx) return;
+                
+                this.ctx.clearRect(0, 0, 600, 600);
+                const mode = this.modes[this.currentMode];
+                
+                for (let i = 0; i < 8; i++) {
+                    const startAngle = (this.currentAngle + i * 45) * Math.PI / 180;
+                    const endAngle = (this.currentAngle + (i + 1) * 45) * Math.PI / 180;
+                    const color = mode.photos[i] ? colors.sectors[i % colors.sectors.length] : '#3a2a2a';
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.centerX, this.centerY);
+                    this.ctx.arc(this.centerX, this.centerY, this.radius, startAngle, endAngle);
+                    this.ctx.closePath();
+                    this.ctx.fillStyle = color;
+                    this.ctx.fill();
+                    this.ctx.strokeStyle = colors.gold;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+                    
+                    const midAngle = startAngle + (22.5 * Math.PI / 180);
+                    const numberX = this.centerX + (this.radius * 0.85) * Math.cos(midAngle);
+                    const numberY = this.centerY + (this.radius * 0.85) * Math.sin(midAngle);
+                    this.ctx.fillStyle = colors.gold_light;
+                    this.ctx.font = "bold 16px 'Times New Roman'";
+                    this.ctx.fillText((i + 1).toString(), numberX - 8, numberY + 6);
+                }
+                
+                for (let i = 0; i < 8; i++) {
+                    if (mode.images[i]) {
+                        const startAngle = (this.currentAngle + i * 45) * Math.PI / 180;
+                        const midAngle = startAngle + (22.5 * Math.PI / 180);
+                        const imgX = this.centerX + (this.radius * 0.65) * Math.cos(midAngle);
+                        const imgY = this.centerY + (this.radius * 0.65) * Math.sin(midAngle);
+                        
+                        const img = new Image();
+                        img.src = mode.images[i];
+                        
+                        this.ctx.save();
+                        this.ctx.beginPath();
+                        this.ctx.arc(imgX, imgY, 35, 0, 2 * Math.PI);
+                        this.ctx.strokeStyle = colors.gold;
+                        this.ctx.lineWidth = 2;
+                        this.ctx.stroke();
+                        this.ctx.clip();
+                        
+                        if (img.complete) {
+                            this.ctx.drawImage(img, imgX - 35, imgY - 35, 70, 70);
+                        } else {
+                            img.onload = () => {
+                                this.ctx.drawImage(img, imgX - 35, imgY - 35, 70, 70);
+                            };
+                        }
+                        this.ctx.restore();
+                    }
+                }
+                
+                this.ctx.beginPath();
+                this.ctx.arc(this.centerX, this.centerY, 35, 0, 2 * Math.PI);
+                this.ctx.fillStyle = colors.velvet_dark;
+                this.ctx.fill();
+                this.ctx.strokeStyle = colors.gold;
+                this.ctx.lineWidth = 3;
+                this.ctx.stroke();
+                this.ctx.fillStyle = colors.gold_light;
+                this.ctx.font = "bold 28px 'Times New Roman'";
+                this.ctx.fillText("♦", this.centerX - 12, this.centerY + 10);
+                
+                const arrowX = this.centerX + this.radius + 15;
+                const arrowY = this.centerY;
+                this.ctx.beginPath();
+                this.ctx.moveTo(arrowX, arrowY);
+                this.ctx.lineTo(arrowX + 25, arrowY - 12);
+                this.ctx.lineTo(arrowX + 25, arrowY + 12);
+                this.ctx.fillStyle = colors.gold;
+                this.ctx.fill();
+                
+                for (let i = 0; i < 8; i++) {
+                    const angle = (this.currentAngle + i * 45) * Math.PI / 180;
+                    const dotX = this.centerX + (this.radius + 5) * Math.cos(angle);
+                    const dotY = this.centerY + (this.radius + 5) * Math.sin(angle);
+                    this.ctx.beginPath();
+                    this.ctx.arc(dotX, dotY, 3, 0, 2 * Math.PI);
+                    this.ctx.fillStyle = colors.gold;
+                    this.ctx.fill();
+                }
+            }
+            
+            startSpin() {
+                if (this.isSpinning) return;
+                
+                this.hideWinner();
+                const playAgainBtn = document.getElementById('playAgainBtn');
+                if (playAgainBtn) playAgainBtn.style.display = 'none';
+                
+                this.isSpinning = true;
+                this.spinVelocity = Math.random() * 20 + 20;
+                
+                const spinBtn = document.getElementById('spinBtn');
+                if (spinBtn) {
+                    spinBtn.disabled = true;
+                    spinBtn.textContent = "ВРАЩЕНИЕ...";
+                }
+                
+                this.lastTimestamp = performance.now();
+                this.animateSpin();
+            }
+            
+            animateSpin() {
+                if (!this.isSpinning) return;
+                
+                const now = performance.now();
+                const delta = Math.min(16, now - this.lastTimestamp);
+                this.lastTimestamp = now;
+                
+                this.currentAngle = (this.currentAngle + this.spinVelocity * (delta / 16)) % 360;
+                this.drawWheel();
+                
+                this.spinVelocity *= this.spinDecay;
+                
+                if (this.spinVelocity < 0.5) {
+                    this.isSpinning = false;
+                    const spinBtn = document.getElementById('spinBtn');
+                    if (spinBtn) {
+                        spinBtn.disabled = false;
+                        spinBtn.textContent = "КРУТИТЬ";
+                    }
+                    this.showResult();
+                } else {
+                    this.animationFrame = requestAnimationFrame(() => this.animateSpin());
+                }
+            }
+            
+            getSectorUnderArrow() {
+                let wheelAngle = (360 - (this.currentAngle % 360)) % 360;
+                for (let i = 0; i < 8; i++) {
+                    const sectorStart = i * 45;
+                    const sectorEnd = (i + 1) * 45;
+                    if (wheelAngle >= sectorStart && wheelAngle < sectorEnd) {
+                        return i;
+                    }
+                }
+                return 0;
+            }
+            
+            showResult() {
+                const sectorIndex = this.getSectorUnderArrow();
+                const mode = this.modes[this.currentMode];
+                
+                if (mode.photos[sectorIndex]) {
+                    let imageUrl = mode.originalImages[sectorIndex];
+                    
+                    if (imageUrl) {
+                        this.showWinnerModal(sectorIndex, imageUrl);
+                    }
+                    
+                    const statusText = document.getElementById('statusText');
+                    if (statusText) {
+                        statusText.textContent = `🏆 ПОБЕДИТЕЛЬ • СЕКТОР ${sectorIndex + 1} 🏆`;
+                    }
+                    
+                    const playAgainBtn = document.getElementById('playAgainBtn');
+                    if (playAgainBtn) playAgainBtn.style.display = 'inline-block';
+                    
+                    this.highlightWinningSector(sectorIndex);
+                }
+            }
+            
+            highlightWinningSector(sectorIndex) {
+                this.drawWheel();
+                const startAngle = (this.currentAngle + sectorIndex * 45) * Math.PI / 180;
+                const endAngle = (this.currentAngle + (sectorIndex + 1) * 45) * Math.PI / 180;
+                
+                this.ctx.save();
+                this.ctx.shadowBlur = 15;
+                this.ctx.shadowColor = colors.gold_light;
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.centerX, this.centerY);
+                this.ctx.arc(this.centerX, this.centerY, this.radius + 5, startAngle, endAngle);
+                this.ctx.closePath();
+                this.ctx.strokeStyle = colors.gold_light;
+                this.ctx.lineWidth = 4;
+                this.ctx.stroke();
+                this.ctx.restore();
+            }
+            
+            showWinnerModal(sectorIndex, imageUrl) {
+                const modal = document.createElement('div');
+                modal.className = 'winner-overlay';
+                modal.innerHTML = `
+                    <div class="winner-card">
+                        <img src="${imageUrl}" alt="Победитель">
+                        <div class="winner-text">✨ СЕКТОР ${sectorIndex + 1} ✨</div>
+                        <button class="close-winner-btn" onclick="this.closest('.winner-overlay').remove()">ЗАКРЫТЬ</button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                this.createConfetti();
+            }
+            
+            createConfetti() {
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#daa520'];
+                for (let i = 0; i < 100; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.width = '8px';
+                    confetti.style.height = '8px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.pointerEvents = 'none';
+                    confetti.style.zIndex = '1001';
+                    document.body.appendChild(confetti);
+                    
+                    const animation = confetti.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight + 20}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: 2000 + Math.random() * 1000,
+                        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    });
+                    
+                    animation.onfinish = () => confetti.remove();
+                }
+            }
+            
+            hideWinner() {
+                const modal = document.querySelector('.winner-overlay');
+                if (modal) modal.remove();
+            }
+            
+            playAgain() {
+                this.hideWinner();
+                const playAgainBtn = document.getElementById('playAgainBtn');
+                if (playAgainBtn) playAgainBtn.style.display = 'none';
+                this.currentAngle = 0;
+                this.drawWheel();
+                
+                const statusText = document.getElementById('statusText');
+                if (statusText) {
+                    statusText.textContent = 'ГОТОВО К ИГРЕ';
+                }
+            }
+            
+            resetAngle() {
+                if (this.isSpinning) {
+                    this.isSpinning = false;
+                    if (this.animationFrame) {
+                        cancelAnimationFrame(this.animationFrame);
+                    }
+                }
+                this.currentAngle = 0;
+                this.hideWinner();
+                this.drawWheel();
+                const playAgainBtn = document.getElementById('playAgainBtn');
+                if (playAgainBtn) playAgainBtn.style.display = 'none';
+                
+                const spinBtn = document.getElementById('spinBtn');
+                if (spinBtn) {
+                    spinBtn.disabled = false;
+                    spinBtn.textContent = "КРУТИТЬ";
+                }
+            }
+            
+            createMenu() {
+                if (this.animationFrame) {
+                    cancelAnimationFrame(this.animationFrame);
+                    this.isSpinning = false;
+                }
+                this.renderMenu();
+            }
+        }
+        
+        let app;
+        window.onload = () => {
+            app = new WheelOfFortune();
+            window.app = app;
+        };
+    </script>
+</body>
+</html>
